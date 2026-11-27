@@ -628,10 +628,10 @@ BUSCO reports the percentage of 4,596 conserved Brassicales genes that are compl
 
 
 - Can you visualize the Gene annotation track with TE annotations from EDTA in your previous circlize R script?
-#TODO
+
 
 - How does the Gene density compare to the TE density along the scaffolds?
-#TODO
+They are inversely correlated.
 
 ## 2. Check your Gene Annotation with JBrowse 2
 
@@ -786,11 +786,11 @@ compares the two groups on mean length, the share of proteins under 100 aa, and 
 hit     n=23235 mean_len=448    share_<100aa=0.048      share_start_M=0.977
 nohit   n=7721  mean_len=361    share_<100aa=0.249      share_start_M=0.961
 
- | Proteins | Mean length (aa) | Share < 100 aa | Share starting with M |
+|Proteins | Mean length (aa) | Share < 100 aa | Share starting with M |
 |---|---|---|---|---|
 | With UniProt hit | 23,235 | 448 | 4.8% | 97.7% |
 | Without UniProt hit | 7,721 | 361 | 24.9% | 96.1% |
-
+ 
 Proteins without a UniProt hit are shorter on average (361 vs. 448 aa), and about five times more of them are shorter than 100 aa (24.9% vs. 4.8%). This suggests that many of them are fragments, small ORFs or weak gene models. Short proteins also reach a significant e-value less easily, so part of the bias comes from detection power. The share of proteins starting with methionine is similar in both groups (96.1% vs. 97.7%), so there is no strong completeness bias by this measure.
 
 - Do you find the FLC gene (AT5G10140) in your annotation? What is its putative function that you can guess from GO terms and pfam domains (check the gff files from exercise Week 3)?
@@ -822,7 +822,7 @@ Yes. FLC is annotated as gene `Kar-10020806` (`contig_165:194,066..200,149`, + s
 | InterPro | IPR002100, IPR002487 |
 | GO terms | DNA binding (GO:0003677), DNA-binding transcription factor activity (GO:0003700), nucleus (GO:0005634), regulation of DNA-templated transcription (GO:0006355), protein dimerization activity (GO:0046983) |
 
-The domains and GO terms indicate a nuclear MADS-box transcription factor that binds DNA and acts as a dimer. FLC is known as a repressor of flowering that is silenced by vernalization. Close relatives (the MAF genes) share the same domains, so the domains alone do not identify FLC. The full-length, 100%-identical match to AT5G10140 does.
+ The domains and GO terms indicate a nuclear MADS-box transcription factor that binds DNA and acts as a dimer. FLC is known as a repressor of flowering that is silenced by vernalization. Close relatives (the MAF genes) share the same domains, so the domains alone do not identify FLC. The full-length, 100%-identical match to AT5G10140 does.
 ---
 
 ## 2. Comparative Genomics with OrthoFinder and GENESPACE
