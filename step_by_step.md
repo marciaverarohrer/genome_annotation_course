@@ -102,8 +102,8 @@ guiding questions:
 From the summary_R_script.txt:
 The intact set has 290 elements,
 Copia 164, Gypsy 113, and 13 with no superfamily (`NA`). By clade:
-**Copia:** Ale 76, Ivana 38, Bianca 15, Angela 2, Alesia 1, SIRE 5, TAR 2. Ale is by far the biggest, accounting for about half of all Copia.
-**Gypsy:** Athila 57, Tork 25 (this one is Copia in rexdb-plant, so see below), Reina 17, Retand 16, Tekay 11, CRM 10.
+**Copia:** Ale 76, Ivana 38, Tork 25, Bianca 15, SIRE 5, Angela 2, TAR 2, Alesia 1 (164 in total). Ale is by far the biggest, accounting for almost half of all Copia.
+**Gypsy:** Athila 57, Reina 17, Retand 16, Tekay 11, CRM 10, plus 2 unclassified (113 in total).
 **Unknown/NA:** 2 unknown, 13 NA.
 Yes, the numbers differ a lot!
 
@@ -201,13 +201,7 @@ Guiding questions:
 an estimate of the number of Copia and Gypsy elements in each clade?
 - What are the most abundant clades in
 your genome?
-#TODO
-The idea is a join in two steps.
-
-Take the library ID from the first column of each cls.tsv, which is the header, e.g. TE_00000123#LTR/Copia. Strip everything from # onward to get TE_00000123, and pair it with its clade.
-Count the TEanno.gff3 lines for each ID. In the GFF3, the attribute column has Name=TE_... (I’m going from memory, so look at a line with grep -m3 Copia assembly.fasta.mod.EDTA.TEanno.gff3). Then sum those counts per clade, restricted to the Copia and Gypsy feature types so you don’t count long_terminal_repeat or target_site_duplication lines. Those can be done in R with separate, left_join and count, or in awk.
-
-The totals per clade are your estimate of the number of Copia and Gypsy elements. Sorting them gives the most abundant clades, and in Arabidopsis I’d expect things like Athila and CRM among the Gypsy clades, but check that against your own data. If the library ID doesn’t match the GFF3 name exactly (suffixes such as _LTR can differ), compare a few of each by eye first.
+Not completed. Planned approach: take the library ID from the first column of each cls.tsv (e.g. TE_00000123#LTR/Copia), strip everything from # onward and pair it with its clade; count the TEanno.gff3 lines per ID (attribute Name=TE_...), restricted to the Copia and Gypsy feature types, and sum them per clade. The clade counts of the intact LTR elements are in section 1.2.
 
 ## 4. Dynamics of TEs
 
@@ -233,7 +227,7 @@ and loaded the usual variables with
 > source ~/course_env.sh
 
 - Then, ran the following command to bin the divergence values into 1% increments and generate a summary table of TE abundance per superfamily:
-> apptainer exec -C --bind "$WORKDIR" --bind "$COURSEDIR" \ "$COURSEDIR/containers/Annotation_analysis_R4.4.sif" \ perl "$COURSEDIR/scripts/05-parseRM.pl" -i "$genome.mod.EDTA.RM.nonzero.out" -l 50,1 -v
+> apptainer exec -C --bind "$WORKDIR" --bind "$COURSEDIR" --pwd "$PWD" "$COURSEDIR/containers/Annotation_analysis_R4.4.sif" perl "$COURSEDIR/scripts/05-parseRM.pl" -i assembly.fasta.mod.EDTA.RM.nonzero.out -l 50,1 -v
 
 parseRM.pl reads the .out file and counts how much sequence falls into each divergence bin per TE class and family.
 -i is the input .out file.
@@ -288,11 +282,11 @@ The plots look similar with only the x-axis changed. In the TE_landscape_age.pdf
 **Old tail (15-35%):** a low, flat mix of Copia, Gypsy and DNA/DTC (CACTA, green), reaching about 0.37.
 
 - Are there differences in TE dynamics between the accessions studied in the group?
-#TODO
+Not answered in this documentation; it requires the landscape plots of the other accessions in the group.
 
 
 - How do the TE dynamics differ between Copia and Gypsy elements?
-**Copia vs. Gypsy:** Gypsy has one large, older burst. Copia is a thinner layer that is more spread out, with a small recent bump. Check this against the age plot once it’s fixed.
+**Copia vs. Gypsy:** Gypsy contributes much more sequence (5.8 vs. 2.0 Mb) and forms a broad hump at 5-12% divergence (about 3-7 Myr). Copia is a thinner layer, with a small recent bump and some copies in the old tail. Among the intact elements, Copia (especially Ale and Ivana) is younger and more concentrated (identity close to 1.00), while Gypsy is spread over a longer time (see section 1.2). Amount of sequence (landscape, Mbp) and timing (LTR identity) are different things.
 
 
 # Week 3: Annotation of genes with the MAKER Pipeline
@@ -391,7 +385,7 @@ Comparison of the two numbers:
 Numbers seem plausible (27'000 genes expected more or less).
 
 - Is it comparable between other accessions genomes?
-#TODO check google docs.
+The class table (Google Docs) was used to compare gene numbers between accessions (see section 3.1).
 
 ## 6. Filtering and Refining Gene Annotations
 
@@ -552,14 +546,14 @@ to get number of filtered genes:
 same as unfiltered, no models removed, since no model has AED = 1
 
 ## Quality Assessment of Gene Annotations
-### 1. BUSCO: Quality Assessment of Gene Annotations
+### 7. BUSCO: Quality Assessment of Gene Annotations
 
 Checks genome or annotation completeness. Classifies highly conserved single-copy orthologs in the annotation into single copy, duplicated, fragmented or missing.
 
 compare BUSCO analysis on the annotated genes aswell as the assembly from course before.
 difference will give an idea of the quality of the gene annotation, more missing compared to assembly - means that maybe annotation was incomplete
 
-#### 1.1: Run BUSCO on MAKER annotations
+#### 7.1: Run BUSCO on MAKER annotations
 
 To run BUSCO on the MAKER-produced longest protein sequences or longest transcript sequences first they are extracted.
 
@@ -575,7 +569,7 @@ After preparing the longest protein and transcript FASTA files the next script w
 run time: 51min40
 
 
-#### 1.2: Interpret BUSCO results
+#### 7.2: Interpret BUSCO results
 After BUSCO finished, looked at the summary and created this summary table. 
 
 
@@ -588,11 +582,11 @@ summary table:
 Filtered and raw gene counts have identical numbers, only models with AED = 1 are removed, which are 0 in this case.
 
 Complete (C) is the main quality number. Nearly 97-98% of the conserved genes are present in full, so very few genes are missed.
-Duplicated (D) is low in the protein run. Since you used only the longest isoform per gene, there is no sign of redundant gene models. Some duplicates are expected anyway, because Arabidopsis has an ancient whole-genome duplication.
+Duplicated (D) is low in the protein run. Since only the longest isoform per gene was used, there is no sign of redundant gene models. Some duplicates are expected anyway, because Arabidopsis has an ancient whole-genome duplication.
 Fragmented (F) and missing (M) are small. The 120 missing BUSCOs (2.6%) may be genes absent from the assembly or missed by the gene finder.
-Transcripts vs. proteins: the transcript run finds more complete genes (98.1% vs. 96.9%) and more duplicates (4.1% vs. 1.6%). The two modes use different search methods, and transcripts include UTRs. I’d treat the difference as a method effect, not a quality difference, and report the protein run as the main result.
+Transcripts vs. proteins: the transcript run finds more complete genes (98.1% vs. 96.9%) and more duplicates (4.1% vs. 1.6%). The two modes use different search methods, and transcripts include UTRs. The difference is treated as a method effect, not a quality difference, and the protein run is reported as the main result.
 
-#### 1.3: AGAT: Annotation statistics
+#### 7.3: AGAT: Annotation statistics
 AGAT was used to generate statistics about the final gene annotations gff3 file.
 
 > touch scripts/15-agat.sh
@@ -633,11 +627,11 @@ BUSCO reports the percentage of 4,596 conserved Brassicales genes that are compl
 - How does the Gene density compare to the TE density along the scaffolds?
 They are inversely correlated.
 
-## 2. Check your Gene Annotation with JBrowse 2
+## 8. Check your Gene Annotation with JBrowse 2
 
 JBrowse 2 is a free, open-source genome browser.
 
-### 2.1: Install and open your Genome
+### 8.1: Install and open your Genome
 1. Desktop version of JBrowse 2 was downloaded (https://jbrowse.org/jb2/) and used to inspect the MAKER gene models alongside the EDTA TE annotations.
 
 2. Genome FASTA and annotation files were copied from IBU to the computer using
@@ -654,12 +648,12 @@ from the terminal. Open new genome, Selected assembly.fasta and followed the pro
 
 4. Open a Linear Genome View.
 
-### 2.2: Add annotation tracks
+### 8.2: Add annotation tracks
 Use File → Open track… to load the files copied above.
 The following three were added as a track, with default options: MAKER genes: filtered.genes.renamed.gff3, Quality-filtered annotation with InterProScan attributes and retained transcript/protein evidence alignments: assembly.all.maker.noseq.gff_iprscan_quality_filtered.gff
 . EDTA TEs: assembly.fasta.mod.EDTA.TEanno.gff3
 
-### 2.3: Inspect gene models
+### 8.3: Inspect gene models
 Gene and TE tracks were displayed together. Exons, introns, CDS features and transcript isoforms were inspected. To jump to a region, coordinates such as scaffold_1:100000- 120000 were entered in the location box.
 
 
@@ -671,7 +665,7 @@ Guiding questions:
 To answer these questions the following regions were inspected:
 
 checking the 'weird' regions in the genome:
-| Signal | Why it is suspicious	| Your numbers |
+| Signal | Why it is suspicious	| Kar-1 numbers |
 | ---------- | ---------- | ---------- |
 | AED > 0.5 and no Pfam domain | weak evidence and no known domain	| about 486 models |
 | Very short genes | 6 bp can’t encode a protein	shortest gene | 6 bp |
@@ -696,7 +690,7 @@ generates a .tsv with the lengths of the weird or to-be-curated models.
 They span from 199517 bp (Kar-10027192-RA	contig_157:506111..705627) to 21 bp (Kar-10009795-RA	contig_100:2533381..2533401).
 
 contig_157:97873..199893 :
-When loooking at these sequences often you can see that one gene from the annotation (top) matched with several different Arabidopsis proteins (AT2G08986.1, AT2G07981.1, AT1G40104.1, AT4G05612.1, AT1G38630.1, AT1G38790.1) over the same long stretch. 
+When looking at these sequences one can often see that one gene from the annotation (top) matched with several different Arabidopsis proteins (AT2G08986.1, AT2G07981.1, AT1G40104.1, AT4G05612.1, AT1G38630.1, AT1G38790.1) over the same long stretch. 
 A 200 kb gene with many exons is a typical sign of merged models or a false prediction. Real Arabidopsis genes are almost never that long.
 an augustus_masked-...-abinit-gene-5.1 prediction spanning the whole window, with many tiny exons
 A single gene normally matches one protein family. Here many different proteins align over one region with large gaps. A long prediction with tiny exons and no RNA-seq support is usually a false or merged model. Possible explanations:
@@ -708,17 +702,16 @@ A single gene normally matches one protein family. Here many different proteins 
 
 Overview of last chunk of work:
 
-Part	What it does	Your script
-1. BLASTp	Compares your proteins to UniProt and TAIR10, then adds putative functions	16-run_blastp.sh
+Part	What it does	Script
+1. BLASTp	Compares the filtered proteins to UniProt and TAIR10, then adds putative functions	16-run_blastp.sh
 2. GENESPACE inputs	Builds five BED/FASTA pairs (yours, TAIR10, three accessions)	commands on the login node
 3. GENESPACE run	Orthology and synteny	17-genespace.R and 18-run_genespace.sh
-4. Pangenome analysis	Core, accessory and specific genes, copy numbers	19-process_pangenome.R (course script)
-5. Synteny plots	Dotplots and riparian plots	R code from the sheet
+4. Pangenome analysis	Core, accessory and specific genes, copy numbers	20-process_pangenome.R and 21-run_process_pangenome.sh
+5. Synteny plots	Dotplots and riparian plots	22-riparian.R and 23-run_riparian.sh
 
-## 1. Sequence homology to functionally validated proteins (UniProt
-database and TAIR10)
+## 9. Sequence homology to functionally validated proteins (UniProt database and TAIR10)
 
-### 1.1 run blastp
+### 9.1 run blastp
 created and ran script 16
 sbatch
 
@@ -729,19 +722,11 @@ When the job finishes successfully, output/comparisons contains blastp_uniprot.t
 .besthits.tsv tables.
 
 
-#TODO once the job finishes:
-
-
 Add the UniProt functions to copies of your filtered protein and gene annotations:
 
-created script 19
-ran it: run time 
-failed , not clear why (error in pearl script?)
+Script 19 (19-uniprot_functions.sh) was created and run, but maker_functional_gff stopped with the error "Can't use string ("") as a HASH ref while "strict refs" in use" (line 58 of the Perl script, gene Kar-10027853). The cause was not found, so the GFF3 annotated with UniProt functions was not produced. The BLAST best-hit tables were used for the guiding questions instead.
 
-
-By the end one should have the annotated GFF3 and FASTA files with putative functions from
-UniProt database, pfam domains, and GO terms. You will also have the best blast hit to Arabidopsis thaliana
-TAIR10 representative gene models.
+By the end one should have the annotated GFF3 and FASTA files with putative functions from UniProt database, pfam domains, and GO terms. You will also have the best blast hit to Arabidopsis thaliana TAIR10 representative gene models.
 
 
 Guiding questions:
@@ -825,16 +810,16 @@ Yes. FLC is annotated as gene `Kar-10020806` (`contig_165:194,066..200,149`, + s
  The domains and GO terms indicate a nuclear MADS-box transcription factor that binds DNA and acts as a dimer. FLC is known as a repressor of flowering that is silenced by vernalization. Close relatives (the MAF genes) share the same domains, so the domains alone do not identify FLC. The full-length, 100%-identical match to AT5G10140 does.
 ---
 
-## 2. Comparative Genomics with OrthoFinder and GENESPACE
+## 10. Comparative Genomics with OrthoFinder and GENESPACE
 
 
-### 2.1: Prepare inputs for five genomes
+### 10.1: Prepare inputs for five genomes
 
-following steps as not computationally heavy, were done on the login node.
+following steps, as not computationally heavy, were done on the login node.
 
 1. first ran all variables, create directories:
 
-bash
+```bash
 COURSEDIR=/data/courses/genome_annotation_resources/2026
 WORKDIR=/data/users/mrohrer/genome_annotation_course
 Accession=Kar_1
@@ -844,13 +829,15 @@ LONGEST_PROTEINS="$FINALDIR/assembly.all.maker.proteins.fasta.renamed.longest.fa
 OUTDIR="$WORKDIR/output/comparisons"
 GENESPACE_DIR="$OUTDIR/GENESPACE"
 mkdir -p "$GENESPACE_DIR/bed" "$GENESPACE_DIR/peptide" "$GENESPACE_DIR/tmp"
+```
 
-Accession=Kar_1 uses an underscore on purpose. Only the file names change; your gene IDs keep their hyphen (Kar-10027805).
+The accession is called Kar_1 here because GENESPACE does not allow "-" in accession names. Only the file names change; the gene IDs keep their hyphen (Kar-10027805).
 
-2. Your accession: BED and FASTA
+2. Accession Kar_1: BED and FASTA
 
-bash
+```bash
 grep -P "\tgene\t" "$GENES" > "$GENESPACE_DIR/temp_genes.gff3"
+```
 
 #Get the the first attribute in column 9 which is ID=gene_name.
 awk 'BEGIN{OFS="\t"} {split($9,a,";"); split(a[1],b,"="); print $1, $4-1, $5, b[2]}' "$GENESPACE_DIR/temp_genes.gff3" > "$GENESPACE_DIR/bed/${Accession}.bed"
@@ -863,7 +850,7 @@ The FASTA is the longest-isoform file, with the -RA suffix and descriptions remo
 
 Quick check: both counts should be 27,854.
 
-bash
+```bash
 wc -l "$GENESPACE_DIR/bed/${Accession}.bed"
 27854 /data/users/mrohrer/genome_annotation_course/output/comparisons/GENESPACE/bed/Kar_1.bed
 grep -c ">" "$GENESPACE_DIR/peptide/${Accession}.fa"
@@ -871,6 +858,7 @@ grep -c ">" "$GENESPACE_DIR/peptide/${Accession}.fa"
 head -n 2 "$GENESPACE_DIR/bed/${Accession}.bed"
 contig_174      0       15545   Kar-10027805
 contig_10       2       353     Kar-10027853
+```
 
 grep ">" "$GENESPACE_DIR/peptide/${Accession}.fa" | head -n 2
 >Kar-10027805
@@ -880,22 +868,25 @@ The first IDs in both files should be the same gene IDs, for example Kar-1002780
 3. Add TAIR10
 Copy the BED and FASTA files from the course directory. The supplied TAIR10 FASTA already uses
 gene IDs and contains one protein per gene.
-bash
+```bash
 cp "$COURSEDIR/data/TAIR10.bed" "$GENESPACE_DIR/bed/TAIR10.bed"
 cp "$COURSEDIR/data/TAIR10.fa" "$GENESPACE_DIR/peptide/TAIR10.fa"
+```
 
 
 4. Add three other accessions
 
 First see which ones are available:
 
-bash
+```bash
 ls "$COURSEDIR/data/Lian_et_al/GENESPACE/bed"
+```
 
-Pick three. Skip your own accession. Then copy them, replacing the three names:
+Three accessions different from Kar-1 were chosen from different regions (Etna_2 from Italy, Ice_1 from Iceland, Taz_0 from Morocco) and copied:
 
-bash
+```bash
 for other in Etna_2 Ice_1 Taz_0; do cp "$COURSEDIR/data/Lian_et_al/GENESPACE/bed/${other}.bed" "$GENESPACE_DIR/bed/${other}.bed"; cp "$COURSEDIR/data/Lian_et_al/GENESPACE/peptide/${other}.fa" "$GENESPACE_DIR/peptide/${other}.fa"; done
+```
 
 
 Altai-5 is from china, Kar-1 from Kyrgizstan, Etna-2 from Italy, Ice-1 from Iceland, Taz-0 from Morocco, Est-0 from Estonia.
@@ -914,9 +905,10 @@ shows
 
 The sheet requires no duplicates and no differences between BED and FASTA IDs for every accession:
 
-bash
+```bash
 cd "$GENESPACE_DIR"
 for f in bed/*.bed; do a=$(basename "$f" .bed); cut -f4 "$f" | sort > "$OUTDIR/tmp/$a.bed.ids"; grep ">" "peptide/$a.fa" | sed 's/>//; s/ .*//' | sort > "$OUTDIR/tmp/$a.fa.ids"; echo "$a bed_dup=$(uniq -d "$OUTDIR/tmp/$a.bed.ids" | wc -l) fa_dup=$(uniq -d "$OUTDIR/tmp/$a.fa.ids" | wc -l) only_bed=$(comm -23 "$OUTDIR/tmp/$a.bed.ids" "$OUTDIR/tmp/$a.fa.ids" | wc -l) only_fa=$(comm -13 "$OUTDIR/tmp/$a.bed.ids" "$OUTDIR/tmp/$a.fa.ids" | wc -l)"; done
+```
 
 Etna_2 bed_dup=0 fa_dup=0 only_bed=0 only_fa=0
 Ice_1 bed_dup=0 fa_dup=0 only_bed=0 only_fa=0
@@ -934,11 +926,11 @@ Etna_2.fa  Ice_1.fa  Kar_1.fa  TAIR10.fa  Taz_0.fa
 
 Every line reads bed_dup=0 fa_dup=0 only_bed=0 only_fa=0, and ls should list five BED and five FASTA files with matching names. 
 
-### 2.2: Prepare GENESPACE in R
+### 10.2: Prepare GENESPACE in R
 
 created script 17
 
-### 2.3: Run GENESPACE
+### 10.3: Run GENESPACE
 
 created script 18
 
@@ -947,11 +939,11 @@ run time: 23min22s
 
 What to expect
 
-GENESPACE runs OrthoFinder (via DIAMOND) on the five proteomes, then builds the synteny blocks and the pan-gene table. Two hours should be enough for five small genomes, but check the log if it runs long.
-Your accession has 155 contigs, and many of them are small with few genes. GENESPACE needs at least five matching gene pairs for a block (the sheet says so), so small contigs won’t form synteny blocks. The riparian plots may show many short contigs for Kar_1, and the dotplots will have empty rows. That’s expected for a fragmented assembly, not an error.
-When it finishes, check the log with tail logs/genespace_*.err and ls output/comparisons/GENESPACE. You should see results/, pangenes/ (with TAIR10_pangenes.txt.gz) and pangenome_matrix.rds.
+GENESPACE runs OrthoFinder (via DIAMOND) on the five proteomes, then builds the synteny blocks and the pan-gene table. The job finished in 23 minutes.
+Kar_1 has 155 contigs and many of them are small with few genes. GENESPACE needs at least five matching gene pairs for a block, so small contigs do not form synteny blocks; the riparian plots show only about 26 of the 155 contigs.
+The job finished successfully; output/comparisons/GENESPACE then contained results/, pangenes/ (with TAIR10_pangenes.txt.gz) and pangenome_matrix.rds.
 
-### 2.4: Process your pangenome
+### 10.4: Process the pangenome
 
 copy the script from the coursedirectory
 cp $COURSEDIR/scripts/XX-process_pangenome.R ./scripts/20-process_pangenome.R
@@ -985,7 +977,7 @@ manually copied to global plots folder WORKDIR/plots/
 - **Does a core entry contain exactly one gene in every accession?**
 No. A core entry only requires at least one gene in each accession, so copy numbers can differ (tandem arrays, duplications, non-syntenic orthologs). 1,512 core entries differ in copy number when all recorded genes are counted.
 
-### 2.5: Compare copy-variable core entries
+### 10.5: Compare copy-variable core entries
 
 The computational part of this chapter was already done in 2.4, as it was included in script 21.
 
@@ -994,8 +986,8 @@ Copy-variable core entries
 
 The panels show different entries, so compare the pgID labels.
 
-The ranking is by Kar_1 copies, so Kar_1 is highest by design. Don’t read this as “Kar_1 has more copies than the others”. Your unique gene counts argue against that (Kar_1 has 27,555, which is lower than Etna_2 at 28,891 or Taz_0 at 28,099).
-Left panel (all recorded genes): the extreme entry is 8645, with 42 copies in Etna_2, 43 in Ice_1, 13 in Kar_1, 11 in Taz_0 and only 1 in TAIR10. That looks like a large, dispersed gene family. Many of these copies are probably non-syntenic orthologs, since they disappear in the right panel. It could also be TE-derived gene models. That is a guess, and you can check it by looking at the TAIR10 gene in that entry (the sheet suggests filtering pg by pgID).
+The heatmap is ranked by copies in Kar_1, so Kar_1 is highest by construction; this does not mean that Kar_1 has more copies in general (it has 27,555 unique genes in the pan-gene table, fewer than Etna_2 with 28,891 or Taz_0 with 28,099).
+Left panel (all recorded genes): the extreme entry is 8645, with 42 copies in Etna_2, 43 in Ice_1, 13 in Kar_1, 11 in Taz_0 and only 1 in TAIR10. That looks like a large, dispersed gene family. Many of these copies are probably non-syntenic orthologs, since they disappear in the right panel. It could also be TE-derived gene models. This was not tested (the TAIR10 gene of this entry could be inspected by filtering pg by pgID).
 Right panel (syntenic + array genes): counts are much smaller. Kar_1 has 5 copies in entries 3762 and 22993, against 1 in most other accessions. For 22993, the left panel shows the same 5 vs. 1, which means all five Kar_1 copies are syntenic or in tandem. That is a candidate for a real tandem expansion in Kar_1, or an assembly artifact.
 
 Guiding questions
@@ -1010,7 +1002,7 @@ Read depth across the copy is the same as for single-copy regions (not doubled o
 - **How could haplotigs inflate gene copy counts?**
 If two haplotypes of a heterozygous region are assembled as separate contigs, both are annotated, which gives two nearly identical copies in one accession. Typical signs are copies with about 100% identity on short, non-syntenic contigs, and roughly half the expected read depth. Inbred Arabidopsis lines should have few haplotigs, but residual heterozygosity or misassembly can still create them.
 
-### 2.6: Visualize Synteny
+### 10.6: Visualize Synteny
 
 with GENESPACE dotplots were already generated in
 
@@ -1034,7 +1026,7 @@ Tair10 vs Kar-1 syntenic hits:
 
 Kar_1 vs. Kar_1 (the two plots)
 
-Use the first one (all BLAST hits, score > 50) for the report. Besides the main diagonal (each gene against itself), it shows a few short diagonal segments scattered off the diagonal. Those are duplicated regions inside your genome, in the range of the old duplications that Arabidopsis is known to retain, and there is no large block of duplicated sequence. The second plot (same orthogroup) is mostly empty, with some clusters in the rows and columns of small contigs. It adds little, but it hints that gene families may be concentrated on small contigs.
+The first plot (all BLAST hits, score > 50) is the informative one. Besides the main diagonal (each gene against itself), it shows a few short diagonal segments scattered off the diagonal. Those are duplicated regions inside the genome, consistent with the old duplications that Arabidopsis is known to retain, and there is no large block of duplicated sequence. The second plot (same orthogroup) is mostly empty, with some clusters in the rows and columns of small contigs. It adds little, but it hints that gene families may be concentrated on small contigs.
 
 
 Guiding questions:
@@ -1046,8 +1038,8 @@ pattern instead?
 Kar_1 is highly collinear with TAIR10 and with the other accessions. In the TAIR10 vs. Kar_1 syntenic dotplot each large contig maps as one continuous diagonal to a single TAIR10 chromosome, with no large translocations or internal inversions. Several contigs (contig_191, 167, 2, 118, 165, 211, 139, 189) run in the opposite direction; this reflects contig orientation in the Flye assembly, not inversions, and flipping them straightens the riparian braids. Each chromosome is covered by 2-5 contigs. One unusual connection is the small contigs, for example contig_126 on chr3 and contig_97 on chr5, which map to short stretches between larger contigs at positions where the centromeres are expected. This is more likely an assembly gap in repetitive centromeric sequence (few anchoring genes, TE-rich) than a true rearrangement, but this was not tested directly. Scaffold ordering in the plot, not the biology, explains the twisting of the braids.
 
 
-## 3. ADDITIONAL WORK
-### 3.1 finishing the class table
+## 11. ADDITIONAL WORK
+### 11.1 finishing the class table
 
 to get Genes with Blast hits and Genes without Blast hits:
 
@@ -1071,7 +1063,7 @@ in ~/output/comparisons/GENESPACE/results run
 Kar_1 genes in any OG: 27211
 Kar_1 genes in no OG: 643
 
-### 3.2 add TIR track to circlized plot
+### 11.2 add TIR track to circlized plot
 re-run script 04 and added all the most abundant TE superfamilies in one plot. Mutator is one of them (6,702 features, 2.61% of the genome, third by base pairs).
 
 added plot 2 to 04-annotation_circlize.R script and rerun on an interactive node:
@@ -1094,3 +1086,40 @@ On small contigs (183, 230, 226, 215, 126, 97), with smaller peaks near the ends
 Gypsy and Copia peak together on the same contigs. TIR is mostly low, with a few isolated hotspots, and helitrons are the most even, so there are distinct patterns.
 - Gene vs. TE density: they are opposite at the contig level. TE-rich small contigs have fewer genes, and the gene-rich large contigs have few Gypsy and Copia.
 
+### 11.3 Investigating the TIR hotspot on contig_215
+
+The circos plot (section 3.2) shows a sharp TIR peak on contig_215 (also on contig_97 and contig_226). It was examined with awk on the EDTA GFF3 and the RepeatMasker output (run from the project root on an interactive node, after `source ~/course_env.sh`):
+
+```bash
+GFF=output/EDTA/assembly.fasta.mod.EDTA.TEanno.gff3
+RM=output/EDTA/assembly.fasta.mod.EDTA.anno/assembly.fasta.mod.EDTA.RM.out
+
+# length of the contig and number of genes on it
+grep -P "^contig_215\t" data/assemblies/flye/assembly.fasta.fai
+awk -F'\t' '$1=="contig_215" && $3=="gene"' output/MAKER/final/filtered.genes.renamed.gff3 | wc -l
+
+# TE annotation types on the contig
+awk -F'\t' '$1=="contig_215"{print $3}' $GFF | sort | uniq -c | sort -nr
+
+# TIR features per 100 kb window along the contig
+awk -F'\t' '$1=="contig_215" && $3 ~ /_TIR_transposon$/ {w=int($4/100000); n[w]++} END{for(w in n) printf "%.1f Mb\t%d\n", w/10, n[w]}' $GFF | sort -n
+
+# library families behind the TIR features
+awk -F'\t' '$1=="contig_215" && $3 ~ /_TIR_transposon$/' $GFF | grep -o "Name=[^;]*" | sort | uniq -c | sort -nr | head
+
+# divergence of the RepeatMasker hits of the Mutator (DTM) and MITE classes
+awk 'NR>3 && $5=="contig_215" && $11 ~ /DTM|MITE/ {b=int($2); n[b]++} END{for(b in n) print b"%\t"n[b]}' $RM | sort -n
+```
+
+Results:
+
+| Observation | Value |
+|---|---|
+| Contig length | 3,780,029 bp (2.8% of the assembly) |
+| Genes on the contig | 523 (138 per Mb; genome-wide 207 per Mb) |
+| Mutator features on the contig | 1,361 of 6,702 in the genome (20%) |
+| Largest TIR family (TE_00000442) | 1,278 of 1,511 TIR features on the contig (85%) |
+| TIR features in the first 0.6 Mb | 1,232 (82%), about 200 per 100 kb window; at most 26 per window further along the contig (genome-wide average about 7) |
+| Mutator/MITE RepeatMasker hits on the contig | 1,346; 1,120 (83%) have a divergence of at most 2% (maximum at 1%: 871 hits) |
+
+Interpretation: the hotspot is a dense block at the start of the contig made up of one young Mutator-type family. The divergence range (1-2%, about 0.6-1.2 Myr) is that of the MITE/DTM peak in the TE landscape (section 4.3), so the landscape peak and the circos hotspot probably describe the same event. Not tested: whether TE_00000442 is a MITE (the header and length in the TE library were not checked), and whether the block is a collapsed or tandem repeat array in the assembly (this would need the HiFi reads mapped to the contig).
