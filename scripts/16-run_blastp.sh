@@ -8,8 +8,6 @@
 #SBATCH --reservation=class-sbl-30004-2026-11-04
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
-#SBATCH --mail-user=marcia.rohrer@students.unibe.ch
-#SBATCH --mail-type=end
 
 set -eo pipefail
 WORKDIR=/data/users/mrohrer/genome_annotation_course
