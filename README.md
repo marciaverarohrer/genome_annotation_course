@@ -56,7 +56,7 @@ Notes:
 ```
 scripts/       SLURM and R scripts (tracked)
 plots/         final figures (tracked)
-results/       small result tables and summaries (tracked)
+results/       small result tables and summaries (not tracked)
 report/        final report (PDF)
 step_by_step.md  detailed documentation of all steps
 data/          assembly and inputs (not tracked)
@@ -64,7 +64,7 @@ output/        raw tool output (not tracked)
 logs/          SLURM logs (not tracked)
 ```
 
-Large files (assembly, EDTA and MAKER output, containers) are excluded with `.gitignore`. The raw output stays on the cluster in `/data/users/mrohrer/genome_annotation_course/output/`.
+Large result files (assembly, EDTA and MAKER output, containers) are excluded with `.gitignore`. The raw output and results stay on the cluster in `/data/users/mrohrer/genome_annotation_course/output/` as well as `/data/users/mrohrer/genome_annotation_course/results/`.
 
 ## How to use
 
